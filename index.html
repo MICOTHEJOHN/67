@@ -1,0 +1,149 @@
+import webbrowser
+import os
+
+# 1. Define the HTML content
+html_content = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para kay Dae Mitz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root { --soft-pink: #fce4ec; --deep-pink: #f06292; --accent-pink: #ec407a; --tulip-green: #81c784; }
+        body { font-family: 'Quicksand', sans-serif; background: linear-gradient(180deg, #fff5f8 0%, var(--soft-pink) 100%); height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; text-align: center; margin: 0; }
+        
+        .garden { position: fixed; bottom: 0; width: 100%; height: 120px; display: flex; justify-content: space-around; align-items: flex-end; z-index: 1; pointer-events: none; }
+        .tulip { position: relative; width: 15px; height: 60px; background: var(--tulip-green); border-radius: 10px 10px 0 0; transform-origin: bottom; animation: sway 4s ease-in-out infinite alternate; }
+        .tulip::after { content: '🌷'; font-size: 25px; position: absolute; top: -35px; left: -8px; }
+        @keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+
+        .container { z-index: 10; padding: 2rem; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border-radius: 30px; box-shadow: 0 10px 30px rgba(240, 98, 146, 0.2); max-width: 550px; width: 90%; transition: all 0.5s ease; max-height: 85vh; display: flex; flex-direction: column; position: relative; }
+        h1 { font-family: 'Dancing Script', cursive; color: var(--accent-pink); font-size: 2.2rem; }
+        
+        .btn-no { background: var(--deep-pink); color: white; padding: 12px 25px; border: none; border-radius: 25px; cursor: pointer; font-weight: 800; font-size: 1.2rem; box-shadow: 0 4px 15px rgba(240, 98, 146, 0.3); z-index: 100; transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .btn-yes { background: #555; color: white; padding: 12px 25px; border: none; border-radius: 25px; cursor: pointer; position: absolute; transition: 0.1s; z-index: 999; font-weight: bold; }
+        
+        .hidden { display: none !important; }
+        .letter-box { overflow-y: auto; text-align: left; padding: 10px; }
+        .letter-text { line-height: 1.8; color: #444; font-size: 1.05rem; white-space: pre-wrap; }
+        
+        /* Chorus styling */
+        .lyric-highlight { color: var(--accent-pink); font-weight: 600; font-style: italic; }
+        
+        input { padding: 12px; border: 2px solid var(--soft-pink); border-radius: 20px; width: 80%; margin: 15px auto; outline: none; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="garden" id="garden"></div>
+
+    <div id="greeting" class="container">
+        <h1>Hi, HAPPY VALENTINES DAY!</h1>
+        <p>I have something for you...</p>
+        <button class="btn-no" style="margin: 20px auto;" onclick="showIntro()">Open Message</button>
+    </div>
+
+    <div id="intro" class="container hidden">
+        <h1>Para kinsa ni?</h1>
+        <input type="text" id="nameInput" placeholder="Enter your name">
+        <button class="btn-no" style="margin: 0 auto;" onclick="startProcess()">Next</button>
+    </div>
+
+    <div id="question" class="container hidden">
+        <h1 style="font-size: 1.8rem;">Naka move on naka?</h1>
+        <div style="margin-top: 60px; height: 150px; display: flex; justify-content: center; align-items: center; width: 100%;">
+            <button id="noBtn" class="btn-no" onclick="celebrate()">No</button>
+            <button id="yesBtn" class="btn-yes" onmouseover="moveYes()" ontouchstart="moveYes()">Yes</button>
+        </div>
+    </div>
+
+    <div id="final" class="container hidden">
+        <h1>For You, Dae Mitz ❤️</h1>
+        <div class="letter-box">
+            <span class="letter-text" id="typewriter"></span>
+        </div>
+    </div>
+
+    <script>
+        // Setup Garden
+        for(let i=0; i<12; i++) {
+            let t = document.createElement('div'); t.className = 'tulip';
+            t.style.animationDelay = (Math.random()*3)+'s';
+            document.getElementById('garden').appendChild(t);
+        }
+
+        let noScale = 1;
+        const funnyTexts = ["Luh??", "Sure ka?", "Dae Mitz!", "Ayaw ba!", "Di pwede!", "Wrong button!", "Oops!"];
+
+        function showIntro() {
+            document.getElementById('greeting').classList.add('hidden');
+            document.getElementById('intro').classList.remove('hidden');
+        }
+
+        function startProcess() {
+            if(!document.getElementById('nameInput').value) return;
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('question').classList.remove('hidden');
+        }
+
+        function moveYes() {
+            const yes = document.getElementById('yesBtn');
+            const no = document.getElementById('noBtn');
+            yes.innerText = funnyTexts[Math.floor(Math.random() * funnyTexts.length)];
+            
+            const padding = 100;
+            const x = Math.random() * (window.innerWidth - padding);
+            const y = Math.random() * (window.innerHeight - padding);
+            
+            yes.style.position = 'fixed';
+            yes.style.left = x + 'px';
+            yes.style.top = y + 'px';
+            
+            noScale += 0.45;
+            no.style.transform = `scale(${noScale})`;
+        }
+
+        function celebrate() {
+            document.getElementById('question').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('question').style.display = 'none';
+                document.getElementById('final').classList.remove('hidden');
+                startTypewriter();
+            }, 500);
+        }
+
+        function startTypewriter() {
+            const text = "Good day! Dae mitz wishing a happy valentines day! Kay wala man koy ikahatag nimo nga something nga valuable im just making this simple web coding with this i can show you the effort! chrrr HAHAHHAHA\\n\\n" +
+            "So HAPPY VALENTINES DAY DAE MITZ, I hope naka moved on naka? if ever wapa ok ra jud na. Just take your time, because the best results always take time—parang slow-loading bitaw nga high-quality resolution.\\n\\n" +
+            "I hope you're doing okay and feeling stable. I know sometimes you feel down or sad, but just think that everything has its own timing and its own season. Don't rush the healing process; flowers don't bloom all year round, and neither do we. \\n\\n" +
+            "I hope you find the best version of yourself in the way that is more than better than you can define the best version of yourself. Always remember that you are enough, even on the days you feel like you're not. I know you undergo your silent struggles in life—with that I can't really help much, but at least I included you in my prayers, prayers that may God answer your heart's deepest desires.\\n\\n" +
+            "So once again, Happy Valentines Day Dae mitz! ❤️\\n\\n" +
+            
+
+            let i = 0;
+            const target = document.getElementById('typewriter');
+            function type() {
+                if (i < text.length) {
+                    if (text.substring(i, i+2) === "\\n") {
+                        target.innerHTML += "<br>"; i += 2;
+                    } else {
+                        let char = text.charAt(i);
+                        // Start coloring the lyrics when we reach that part
+                        if (i > 800) { 
+                            target.innerHTML += `<span class="lyric-highlight">${char}</span>`;
+                        } else {
+                            target.innerHTML += char;
+                        }
+                        i++;
+                    }
+                    setTimeout(type, 35);
+                }
+            }
+            type();
+        }
+    </script>
+</body>
+</html>
+"""
